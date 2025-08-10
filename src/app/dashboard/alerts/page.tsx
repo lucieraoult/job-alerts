@@ -9,14 +9,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
-import { Plus, Trash2, ToggleLeft, ToggleRight } from 'lucide-react'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Plus, Trash2, ToggleLeft, ToggleRight, Building, Briefcase } from 'lucide-react'
 import { 
   getCompanies, 
   getJobTitles, 
   getUserAlertSubscriptions, 
   subscribeToAlert, 
   updateSubscriptionStatus, 
-  deleteSubscription 
+  deleteSubscription,
+  createCompany,
+  createJobTitle
 } from '@/lib/database'
 
 type Company = {
@@ -24,11 +29,13 @@ type Company = {
   name: string
   normalized_name: string
   logo_url?: string
+  status?: string
 }
 
 type JobTitle = {
   id: string
   title: string
+  status?: string
 }
 
 type AlertSubscription = {
@@ -53,6 +60,15 @@ export default function AlertsPage() {
   const [selectedJobTitle, setSelectedJobTitle] = useState<string>('')
   const [isCreating, setIsCreating] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  
+  // Add New Company/Job Title states
+  const [newCompanyName, setNewCompanyName] = useState('')
+  const [newCompanyWebsite, setNewCompanyWebsite] = useState('')
+  const [newJobTitle, setNewJobTitle] = useState('')
+  const [isAddingCompany, setIsAddingCompany] = useState(false)
+  const [isAddingJobTitle, setIsAddingJobTitle] = useState(false)
+  const [showAddCompanyDialog, setShowAddCompanyDialog] = useState(false)
+  const [showAddJobTitleDialog, setShowAddJobTitleDialog] = useState(false)
 
   useEffect(() => {
     if (!loading && !user) {
@@ -117,6 +133,51 @@ export default function AlertsPage() {
     }
   }
 
+  const handleAddCompany = async () => {
+    if (!newCompanyName.trim()) return
+
+    try {
+      setIsAddingCompany(true)
+      const newCompany = await createCompany(newCompanyName, newCompanyWebsite || undefined)
+      
+      // Refresh companies list and select the new one
+      await loadData()
+      setSelectedCompany(newCompany.id)
+      
+      // Reset form and close dialog
+      setNewCompanyName('')
+      setNewCompanyWebsite('')
+      setShowAddCompanyDialog(false)
+    } catch (error: unknown) {
+      console.error('Error creating company:', error)
+      alert(error instanceof Error ? error.message : 'Failed to create company')
+    } finally {
+      setIsAddingCompany(false)
+    }
+  }
+
+  const handleAddJobTitle = async () => {
+    if (!newJobTitle.trim()) return
+
+    try {
+      setIsAddingJobTitle(true)
+      const newJobTitleData = await createJobTitle(newJobTitle)
+      
+      // Refresh job titles list and select the new one
+      await loadData()
+      setSelectedJobTitle(newJobTitleData.id)
+      
+      // Reset form and close dialog
+      setNewJobTitle('')
+      setShowAddJobTitleDialog(false)
+    } catch (error: unknown) {
+      console.error('Error creating job title:', error)
+      alert(error instanceof Error ? error.message : 'Failed to create job title')
+    } finally {
+      setIsAddingJobTitle(false)
+    }
+  }
+
   if (loading || isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -165,7 +226,61 @@ export default function AlertsPage() {
             <CardContent>
               <div className="flex gap-4 items-end">
                 <div className="flex-1">
-                  <label className="text-sm font-medium mb-2 block">Company</label>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="text-sm font-medium">Company</label>
+                    <Dialog open={showAddCompanyDialog} onOpenChange={setShowAddCompanyDialog}>
+                      <DialogTrigger asChild>
+                        <Button variant="ghost" size="sm" className="h-auto p-0 text-xs">
+                          + Add New Company
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle className="flex items-center gap-2">
+                            <Building className="h-5 w-5" />
+                            Add New Company
+                          </DialogTitle>
+                          <DialogDescription>
+                            Add a company that&apos;s not in our list. It will be marked as unverified until reviewed.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div>
+                            <Label htmlFor="company-name">Company Name *</Label>
+                            <Input
+                              id="company-name"
+                              placeholder="e.g. Acme Corp"
+                              value={newCompanyName}
+                              onChange={(e) => setNewCompanyName(e.target.value)}
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="company-website">Website (optional)</Label>
+                            <Input
+                              id="company-website"
+                              placeholder="https://example.com"
+                              value={newCompanyWebsite}
+                              onChange={(e) => setNewCompanyWebsite(e.target.value)}
+                            />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button 
+                            variant="outline" 
+                            onClick={() => setShowAddCompanyDialog(false)}
+                          >
+                            Cancel
+                          </Button>
+                          <Button 
+                            onClick={handleAddCompany}
+                            disabled={!newCompanyName.trim() || isAddingCompany}
+                          >
+                            {isAddingCompany ? 'Adding...' : 'Add Company'}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
                   <Select value={selectedCompany} onValueChange={setSelectedCompany}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select a company" />
@@ -173,7 +288,12 @@ export default function AlertsPage() {
                     <SelectContent>
                       {companies.map((company) => (
                         <SelectItem key={company.id} value={company.id}>
-                          {company.name}
+                          <div className="flex items-center gap-2">
+                            {company.name}
+                            {company.status === 'unverified' && (
+                              <Badge variant="secondary" className="text-xs">Unverified</Badge>
+                            )}
+                          </div>
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -181,7 +301,52 @@ export default function AlertsPage() {
                 </div>
                 
                 <div className="flex-1">
-                  <label className="text-sm font-medium mb-2 block">Job Title</label>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="text-sm font-medium">Job Title</label>
+                    <Dialog open={showAddJobTitleDialog} onOpenChange={setShowAddJobTitleDialog}>
+                      <DialogTrigger asChild>
+                        <Button variant="ghost" size="sm" className="h-auto p-0 text-xs">
+                          + Add New Job Title
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle className="flex items-center gap-2">
+                            <Briefcase className="h-5 w-5" />
+                            Add New Job Title
+                          </DialogTitle>
+                          <DialogDescription>
+                            Add a job title that&apos;s not in our list. It will be marked as unverified until reviewed.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div>
+                            <Label htmlFor="job-title">Job Title *</Label>
+                            <Input
+                              id="job-title"
+                              placeholder="e.g. Senior React Developer"
+                              value={newJobTitle}
+                              onChange={(e) => setNewJobTitle(e.target.value)}
+                            />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button 
+                            variant="outline" 
+                            onClick={() => setShowAddJobTitleDialog(false)}
+                          >
+                            Cancel
+                          </Button>
+                          <Button 
+                            onClick={handleAddJobTitle}
+                            disabled={!newJobTitle.trim() || isAddingJobTitle}
+                          >
+                            {isAddingJobTitle ? 'Adding...' : 'Add Job Title'}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
                   <Select value={selectedJobTitle} onValueChange={setSelectedJobTitle}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select a job title" />
@@ -189,7 +354,12 @@ export default function AlertsPage() {
                     <SelectContent>
                       {jobTitles.map((jobTitle) => (
                         <SelectItem key={jobTitle.id} value={jobTitle.id}>
-                          {jobTitle.title}
+                          <div className="flex items-center gap-2">
+                            {jobTitle.title}
+                            {jobTitle.status === 'unverified' && (
+                              <Badge variant="secondary" className="text-xs">Unverified</Badge>
+                            )}
+                          </div>
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -5,6 +5,7 @@ export const getCompanies = async () => {
   const { data, error } = await supabase
     .from('companies')
     .select('*')
+    .order('status', { ascending: false }) // verified first
     .order('name')
   
   if (error) throw error
@@ -16,6 +17,7 @@ export const getJobTitles = async () => {
   const { data, error } = await supabase
     .from('job_titles')
     .select('*')
+    .order('status', { ascending: false }) // verified first
     .order('title')
   
   if (error) throw error
@@ -138,6 +140,65 @@ export const deleteSubscription = async (subscriptionId: string) => {
     .from('alert_subscriptions')
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', subscriptionId)
+    .select()
+    .single()
+
+  if (error) throw error
+  return data
+}
+
+// Create new company (unverified)
+export const createCompany = async (name: string, websiteUrl?: string) => {
+  const normalizedName = name.toLowerCase().trim()
+  
+  // Check if company already exists (case-insensitive)
+  const { data: existing } = await supabase
+    .from('companies')
+    .select('id')
+    .eq('normalized_name', normalizedName)
+    .single()
+  
+  if (existing) {
+    throw new Error('Company already exists')
+  }
+
+  const { data, error } = await supabase
+    .from('companies')
+    .insert({
+      name: name.trim(),
+      normalized_name: normalizedName,
+      website_url: websiteUrl,
+      status: 'unverified'
+    })
+    .select()
+    .single()
+
+  if (error) throw error
+  return data
+}
+
+// Create new job title (unverified)
+export const createJobTitle = async (title: string) => {
+  const normalizedTitle = title.toLowerCase().trim()
+  
+  // Check if job title already exists (case-insensitive)
+  const { data: existing } = await supabase
+    .from('job_titles')
+    .select('id')
+    .eq('normalized_title', normalizedTitle)
+    .single()
+  
+  if (existing) {
+    throw new Error('Job title already exists')
+  }
+
+  const { data, error } = await supabase
+    .from('job_titles')
+    .insert({
+      title: title.trim(),
+      normalized_title: normalizedTitle,
+      status: 'unverified'
+    })
     .select()
     .single()
 
