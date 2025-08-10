@@ -22,7 +22,7 @@ export const getJobTitles = async () => {
   return data
 }
 
-// User's Alert Subscriptions with Alert Details
+// User's Alert Subscriptions with Alert Details (only active ones)
 export const getUserAlertSubscriptions = async (userId: string) => {
   const { data, error } = await supabase
     .from('alert_subscriptions')
@@ -35,6 +35,7 @@ export const getUserAlertSubscriptions = async (userId: string) => {
       )
     `)
     .eq('user_id', userId)
+    .is('deleted_at', null)
     .order('created_at', { ascending: false })
   
   if (error) throw error
@@ -72,7 +73,36 @@ export const subscribeToAlert = async (
     alertId = newAlert.id
   }
 
-  // Subscribe user to the alert
+  // Check if user already has an active subscription
+  const { data: existingSubscription } = await supabase
+    .from('alert_subscriptions')
+    .select('id, deleted_at')
+    .eq('alert_id', alertId)
+    .eq('user_id', userId)
+    .single()
+
+  // If there's an existing soft-deleted subscription, restore it
+  if (existingSubscription?.deleted_at) {
+    const { data, error } = await supabase
+      .from('alert_subscriptions')
+      .update({ 
+        deleted_at: null,
+        is_active: true 
+      })
+      .eq('id', existingSubscription.id)
+      .select()
+      .single()
+
+    if (error) throw error
+    return data
+  }
+
+  // If there's an active subscription, throw error
+  if (existingSubscription && !existingSubscription.deleted_at) {
+    throw new Error('You already have an alert for this combination')
+  }
+
+  // Create new subscription
   const { data, error } = await supabase
     .from('alert_subscriptions')
     .insert({
@@ -102,12 +132,15 @@ export const updateSubscriptionStatus = async (
   return data
 }
 
-// Delete subscription
+// Soft delete subscription
 export const deleteSubscription = async (subscriptionId: string) => {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('alert_subscriptions')
-    .delete()
+    .update({ deleted_at: new Date().toISOString() })
     .eq('id', subscriptionId)
+    .select()
+    .single()
 
   if (error) throw error
+  return data
 }
