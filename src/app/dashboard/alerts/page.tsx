@@ -85,8 +85,8 @@ export default function AlertsPage() {
     try {
       const [subscriptionsData, companiesData, jobTitlesData] = await Promise.all([
         getUserAlertSubscriptions(user!.id),
-        getCompanies(),
-        getJobTitles()
+        getCompanies(user!.id),
+        getJobTitles(user!.id)
       ])
       
       setAlertSubscriptions(subscriptionsData)
@@ -134,11 +134,11 @@ export default function AlertsPage() {
   }
 
   const handleAddCompany = async () => {
-    if (!newCompanyName.trim()) return
+    if (!newCompanyName.trim() || !newCompanyWebsite.trim()) return
 
     try {
       setIsAddingCompany(true)
-      const newCompany = await createCompany(newCompanyName, newCompanyWebsite || undefined)
+      const newCompany = await createCompany(newCompanyName, newCompanyWebsite, user!.id)
       
       // Refresh companies list and select the new one
       await loadData()
@@ -161,7 +161,7 @@ export default function AlertsPage() {
 
     try {
       setIsAddingJobTitle(true)
-      const newJobTitleData = await createJobTitle(newJobTitle)
+      const newJobTitleData = await createJobTitle(newJobTitle, user!.id)
       
       // Refresh job titles list and select the new one
       await loadData()
@@ -255,7 +255,7 @@ export default function AlertsPage() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="company-website">Website (optional)</Label>
+                            <Label htmlFor="company-website">Website *</Label>
                             <Input
                               id="company-website"
                               placeholder="https://example.com"
@@ -273,7 +273,7 @@ export default function AlertsPage() {
                           </Button>
                           <Button 
                             onClick={handleAddCompany}
-                            disabled={!newCompanyName.trim() || isAddingCompany}
+                            disabled={!newCompanyName.trim() || !newCompanyWebsite.trim() || isAddingCompany}
                           >
                             {isAddingCompany ? 'Adding...' : 'Add Company'}
                           </Button>

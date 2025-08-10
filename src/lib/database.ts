@@ -1,10 +1,18 @@
 import { supabase } from './supabase'
 
-// Companies
-export const getCompanies = async () => {
-  const { data, error } = await supabase
-    .from('companies')
-    .select('*')
+// Companies (verified + user's own unverified)
+export const getCompanies = async (userId?: string) => {
+  let query = supabase.from('companies').select('*')
+  
+  if (userId) {
+    // Get verified entries OR user's own unverified entries
+    query = query.or(`status.eq.verified,and(status.eq.unverified,created_by.eq.${userId})`)
+  } else {
+    // If no user ID, only show verified entries
+    query = query.eq('status', 'verified')
+  }
+  
+  const { data, error } = await query
     .order('status', { ascending: false }) // verified first
     .order('name')
   
@@ -12,11 +20,19 @@ export const getCompanies = async () => {
   return data
 }
 
-// Job Titles
-export const getJobTitles = async () => {
-  const { data, error } = await supabase
-    .from('job_titles')
-    .select('*')
+// Job Titles (verified + user's own unverified)
+export const getJobTitles = async (userId?: string) => {
+  let query = supabase.from('job_titles').select('*')
+  
+  if (userId) {
+    // Get verified entries OR user's own unverified entries
+    query = query.or(`status.eq.verified,and(status.eq.unverified,created_by.eq.${userId})`)
+  } else {
+    // If no user ID, only show verified entries
+    query = query.eq('status', 'verified')
+  }
+  
+  const { data, error } = await query
     .order('status', { ascending: false }) // verified first
     .order('title')
   
@@ -147,19 +163,20 @@ export const deleteSubscription = async (subscriptionId: string) => {
   return data
 }
 
-// Create new company (unverified)
-export const createCompany = async (name: string, websiteUrl?: string) => {
+// Create new company (unverified, user-scoped)
+export const createCompany = async (name: string, websiteUrl: string, userId: string) => {
   const normalizedName = name.toLowerCase().trim()
   
-  // Check if company already exists (case-insensitive)
+  // Check if company already exists for this user (verified OR their own unverified)
   const { data: existing } = await supabase
     .from('companies')
     .select('id')
     .eq('normalized_name', normalizedName)
+    .or(`status.eq.verified,and(status.eq.unverified,created_by.eq.${userId})`)
     .single()
   
   if (existing) {
-    throw new Error('Company already exists')
+    throw new Error('You already have access to this company')
   }
 
   const { data, error } = await supabase
@@ -168,7 +185,8 @@ export const createCompany = async (name: string, websiteUrl?: string) => {
       name: name.trim(),
       normalized_name: normalizedName,
       website_url: websiteUrl,
-      status: 'unverified'
+      status: 'unverified',
+      created_by: userId
     })
     .select()
     .single()
@@ -177,19 +195,20 @@ export const createCompany = async (name: string, websiteUrl?: string) => {
   return data
 }
 
-// Create new job title (unverified)
-export const createJobTitle = async (title: string) => {
+// Create new job title (unverified, user-scoped)
+export const createJobTitle = async (title: string, userId: string) => {
   const normalizedTitle = title.toLowerCase().trim()
   
-  // Check if job title already exists (case-insensitive)
+  // Check if job title already exists for this user (verified OR their own unverified)
   const { data: existing } = await supabase
     .from('job_titles')
     .select('id')
     .eq('normalized_title', normalizedTitle)
+    .or(`status.eq.verified,and(status.eq.unverified,created_by.eq.${userId})`)
     .single()
   
   if (existing) {
-    throw new Error('Job title already exists')
+    throw new Error('You already have access to this job title')
   }
 
   const { data, error } = await supabase
@@ -197,7 +216,8 @@ export const createJobTitle = async (title: string) => {
     .insert({
       title: title.trim(),
       normalized_title: normalizedTitle,
-      status: 'unverified'
+      status: 'unverified',
+      created_by: userId
     })
     .select()
     .single()
