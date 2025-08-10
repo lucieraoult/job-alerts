@@ -2,9 +2,11 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Bell, Settings, BarChart3 } from 'lucide-react'
 
 export default function DashboardPage() {
   const { user, loading, signOut } = useAuth()
@@ -52,26 +54,66 @@ export default function DashboardPage() {
       </header>
 
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0">
+        <div className="px-4 py-6 sm:px-0 space-y-6">
+          
+          {/* Welcome Card */}
           <Card>
             <CardHeader>
-              <CardTitle>Welcome to Job Alerts!</CardTitle>
+              <CardTitle>Welcome back!</CardTitle>
               <CardDescription>
                 Your personalized job tracking dashboard
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600">
-                This is your protected dashboard. You&apos;re successfully authenticated with Supabase!
+              <p className="text-gray-600 mb-4">
+                Track job openings at your favorite companies and get notified when positions that match your interests are posted.
               </p>
-              <div className="mt-4 space-y-2">
-                <p><strong>User ID:</strong> {user.id}</p>
-                <p><strong>Email:</strong> {user.email}</p>
-                <p><strong>Email Verified:</strong> {user.email_confirmed_at ? 'Yes' : 'No'}</p>
-                <p><strong>Created:</strong> {new Date(user.created_at).toLocaleDateString()}</p>
+              <div className="text-sm text-gray-500">
+                Signed in as {user.email}
               </div>
             </CardContent>
           </Card>
+
+          {/* Quick Actions */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Link href="/dashboard/alerts">
+              <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Bell className="h-5 w-5" />
+                    My Alerts
+                  </CardTitle>
+                  <CardDescription>
+                    Manage your job alert subscriptions
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+
+            <Card className="opacity-50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BarChart3 className="h-5 w-5" />
+                  Analytics
+                </CardTitle>
+                <CardDescription>
+                  View your job search insights (Coming soon)
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card className="opacity-50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Settings className="h-5 w-5" />
+                  Settings
+                </CardTitle>
+                <CardDescription>
+                  Notification preferences (Coming soon)
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
         </div>
       </main>
     </div>
