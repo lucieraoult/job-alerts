@@ -90,17 +90,19 @@ export default function DashboardPage() {
               </Card>
             </Link>
 
-            <Card className="opacity-50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <BarChart3 className="h-5 w-5" />
-                  Analytics
-                </CardTitle>
-                <CardDescription>
-                  View your job search insights (Coming soon)
-                </CardDescription>
-              </CardHeader>
-            </Card>
+            <Link href="/dashboard/matched-jobs">
+              <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5" />
+                    Matched Jobs
+                  </CardTitle>
+                  <CardDescription>
+                    View jobs that match your alerts
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
 
             <Card className="opacity-50">
               <CardHeader>
