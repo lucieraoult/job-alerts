@@ -10,7 +10,7 @@ export type JobPosting = {
 
 // Greenhouse API client
 export const fetchGreenhouseJobs = async (accountSlug: string): Promise<JobPosting[]> => {
-  const apiUrl = `https://job-boards.greenhouse.io/${accountSlug}/jobs`
+  const apiUrl = `https://boards-api.greenhouse.io/v1/boards/${accountSlug}/jobs`
   
   try {
     const response = await fetch(apiUrl, {
