@@ -1,0 +1,41 @@
+name: Fetch Jobs
+
+on:
+  schedule:
+    # Run twice daily at 9:00 AM and 5:00 PM UTC
+    - cron: '0 9,17 * * *'
+  
+  # Allow manual triggering for testing
+  workflow_dispatch:
+
+jobs:
+  fetch-jobs:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Fetch Jobs from ATS APIs
+        run: |
+          echo "Fetching jobs at $(date)"
+          response=$(curl -s -w "%{http_code}" -X POST ${{ secrets.FETCH_JOBS_URL }} \
+            -H "Content-Type: application/json" \
+            -o response.json)
+          
+          echo "HTTP Status: $response"
+          echo "Response:"
+          cat response.json
+          
+          # Check if request was successful (2xx status code)
+          if [[ $response -ge 200 && $response -lt 300 ]]; then
+            echo "✅ Job fetch completed successfully"
+          else
+            echo "❌ Job fetch failed with status $response"
+            exit 1
+          fi
+
+      - name: Upload response for debugging
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: fetch-jobs-response
+          path: response.json
+          retention-days: 7
