@@ -217,26 +217,6 @@ export default function DashboardPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Bell className="h-5 w-5" />
-                  Your Alerts
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex justify-between items-center">
-                  <div>
-                    <div className="text-2xl font-bold text-blue-600">{alertsCount}</div>
-                    <div className="text-sm text-gray-600">Active alerts tracking jobs</div>
-                  </div>
-                  <Link href="/dashboard/alerts">
-                    <Button variant="outline">Manage Alerts</Button>
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
                   <Briefcase className="h-5 w-5" />
                   Job Matches
                 </CardTitle>
@@ -253,6 +233,26 @@ export default function DashboardPage() {
                     </div>
                     <div className="text-xs text-gray-600">in last 24h</div>
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Bell className="h-5 w-5" />
+                  Your Alerts
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <div className="text-2xl font-bold text-blue-600">{alertsCount}</div>
+                    <div className="text-sm text-gray-600">Active alerts tracking jobs</div>
+                  </div>
+                  <Link href="/dashboard/alerts">
+                    <Button variant="outline">Manage Alerts</Button>
+                  </Link>
                 </div>
               </CardContent>
             </Card>
@@ -292,8 +292,8 @@ export default function DashboardPage() {
               
               {matchedJobs.map((matchedJob) => (
                 <Card key={matchedJob.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex justify-between items-start mb-4">
+                  <CardContent>
+                    <div className="flex justify-between items-start">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
                           <h3 className="text-xl font-semibold text-gray-900">
@@ -311,19 +311,6 @@ export default function DashboardPage() {
                             <Building className="h-4 w-4" />
                             {matchedJob.job_postings.companies.name}
                           </div>
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-4 w-4" />
-                            Posted {getTimeSince(matchedJob.job_postings.first_seen_at)}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 mb-3">
-                          <Badge variant="outline">
-                            Matches: {matchedJob.alerts.job_titles.title}
-                          </Badge>
-                          <Badge variant="secondary">
-                            {matchedJob.job_postings.ats_providers.display_name}
-                          </Badge>
                         </div>
 
                         <div className="text-xs text-gray-500">
