@@ -103,6 +103,24 @@ export const createJobAlertMatch = async (jobPostingId: string, alertId: string)
 
 // Get matched jobs for user alerts (for notifications later)
 export const getMatchedJobsForUser = async (userId: string) => {
+  // First get the user's alert IDs
+  const { data: userAlerts, error: alertsError } = await supabase
+    .from('alert_subscriptions')
+    .select('alert_id')
+    .eq('user_id', userId)
+    .eq('is_active', true)
+    .is('deleted_at', null)
+
+  if (alertsError) throw alertsError
+  
+  // If user has no alerts, return empty array
+  if (!userAlerts || userAlerts.length === 0) {
+    return []
+  }
+
+  const userAlertIds = userAlerts.map(sub => sub.alert_id)
+
+  // Get job matches only for the user's alerts
   const { data, error } = await supabase
     .from('job_alert_matches')
     .select(`
@@ -112,17 +130,10 @@ export const getMatchedJobsForUser = async (userId: string) => {
         ats_providers (display_name)
       ),
       alerts (*, 
-        job_titles (title),
-        alert_subscriptions!inner (
-          user_id,
-          is_active,
-          deleted_at
-        )
+        job_titles (title)
       )
     `)
-    .eq('alerts.alert_subscriptions.user_id', userId)
-    .eq('alerts.alert_subscriptions.is_active', true)
-    .is('alerts.alert_subscriptions.deleted_at', null)
+    .in('alert_id', userAlertIds)
     .eq('job_postings.is_active', true)
     .order('matched_at', { ascending: false })
   
