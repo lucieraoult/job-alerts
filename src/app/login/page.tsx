@@ -71,11 +71,18 @@ export default function LoginPage() {
               {loading ? 'Signing in...' : 'Sign In'}
             </PaperButton>
 
-            <div className="text-base font-light text-text">
-              Don&apos;t have an account?{' '}
-              <PaperLink href="/signup">
-                Sign up
-              </PaperLink>
+            <div className="space-y-2 text-base font-light text-text">
+              <div>
+                Don&apos;t have an account?{' '}
+                <PaperLink href="/signup">
+                  Sign up
+                </PaperLink>
+              </div>
+              <div>
+                <PaperLink href="/reset-password">
+                  Forgot your password?
+                </PaperLink>
+              </div>
             </div>
           </div>
         </form>
