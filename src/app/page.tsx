@@ -3,9 +3,7 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { PaperLink, TypingText } from '@/components/ui'
 
 export default function Home() {
   const { user, loading } = useAuth()
@@ -26,28 +24,30 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Job Alerts</CardTitle>
-          <CardDescription>
-            Never miss a job opportunity
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-center text-gray-600">
-            Get started by creating your account or signing in to your existing account.
+    <div className="min-h-screen flex items-center justify-center p-8">
+      <div className="text-center space-y-16 max-w-4xl">
+        <div className="space-y-6">
+          <h1 className="text-2xl font-normal text-text">
+            <TypingText text="Never miss an opportunity." speed={100} />
+          </h1>
+          <p className="text-base font-light text-text tracking-wider">
+            Setup alerts for your dream roles and be the first applicant
           </p>
-          <div className="space-y-2">
-            <Link href="/signup">
-              <Button className="w-full">Create Account</Button>
-            </Link>
-            <Link href="/login">
-              <Button variant="outline" className="w-full">Sign In</Button>
-            </Link>
+        </div>
+
+        <div className="space-y-6">
+          <div>
+            <PaperLink href="/signup" variant="primary">
+              Create account
+            </PaperLink>
           </div>
-        </CardContent>
-      </Card>
+          <div>
+            <PaperLink href="/login" variant="default">
+              Log in
+            </PaperLink>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

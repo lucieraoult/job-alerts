@@ -2,12 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { PaperInput, PaperButton, PaperLink } from '@/components/ui'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -34,63 +30,56 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Sign In</CardTitle>
-          <CardDescription>
+    <div className="min-h-screen flex items-center justify-center p-8">
+      <div className="w-full max-w-md space-y-8">
+        <div className="space-y-2">
+          <h1 className="text-xl font-normal text-text">Sign In</h1>
+          <p className="text-base font-light text-text">
             Enter your credentials to access your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+          </p>
+        </div>
 
-            {error && (
-              <div className="text-red-500 text-sm">{error}</div>
-            )}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <PaperInput
+            label="Email"
+            type="email"
+            placeholder="your@email.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          
+          <PaperInput
+            label="Password"
+            type="password"
+            placeholder="••••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
-            <Button 
+          {error && (
+            <div className="text-primary text-base font-light">{error}</div>
+          )}
+
+          <div className="space-y-4">
+            <PaperButton 
               type="submit" 
-              className="w-full"
+              variant="primary"
               disabled={loading}
             >
               {loading ? 'Signing in...' : 'Sign In'}
-            </Button>
-          </form>
+            </PaperButton>
 
-          <div className="mt-4 text-center">
-            <span className="text-sm text-gray-600">
+            <div className="text-base font-light text-text">
               Don&apos;t have an account?{' '}
-              <Link href="/signup" className="text-blue-600 hover:underline">
+              <PaperLink href="/signup">
                 Sign up
-              </Link>
-            </span>
+              </PaperLink>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+        </form>
+      </div>
     </div>
   )
 }

@@ -1,12 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { PaperInput, PaperButton, PaperLink } from '@/components/ui'
 
 export default function SignUpPage() {
   const [email, setEmail] = useState('')
@@ -45,97 +41,88 @@ export default function SignUpPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Check Your Email</CardTitle>
-            <CardDescription>
+      <div className="min-h-screen flex items-center justify-center p-8">
+        <div className="w-full max-w-md space-y-8">
+          <div className="space-y-2">
+            <h1 className="text-xl font-normal text-text">Check Your Email</h1>
+            <p className="text-base font-light text-text">
               We&apos;ve sent a confirmation link to {email}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
+            </p>
+          </div>
+          
+          <div className="space-y-4">
+            <p className="text-base font-light text-text">
               Click the link in your email to confirm your account, then you can sign in.
             </p>
-            <Link href="/login">
-              <Button className="w-full">Go to Sign In</Button>
-            </Link>
-          </CardContent>
-        </Card>
+            <PaperButton variant="primary">
+              <PaperLink href="/login">Go to Sign In</PaperLink>
+            </PaperButton>
+          </div>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Create Account</CardTitle>
-          <CardDescription>
+    <div className="min-h-screen flex items-center justify-center p-8">
+      <div className="w-full max-w-md space-y-8">
+        <div className="space-y-2">
+          <h1 className="text-xl font-normal text-text">Create Account</h1>
+          <p className="text-base font-light text-text">
             Enter your information to create your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Create a password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+          </p>
+        </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="Confirm your password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
-            </div>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <PaperInput
+            label="Email"
+            type="email"
+            placeholder="your@email.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          
+          <PaperInput
+            label="Password"
+            type="password"
+            placeholder="••••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
-            {error && (
-              <div className="text-red-500 text-sm">{error}</div>
-            )}
+          <PaperInput
+            label="Confirm"
+            type="password"
+            placeholder="••••••••••"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            required
+          />
 
-            <Button 
+          {error && (
+            <div className="text-primary text-base font-light">{error}</div>
+          )}
+
+          <div className="space-y-4">
+            <PaperButton 
               type="submit" 
-              className="w-full"
+              variant="primary"
               disabled={loading}
             >
               {loading ? 'Creating account...' : 'Create Account'}
-            </Button>
-          </form>
+            </PaperButton>
 
-          <div className="mt-4 text-center">
-            <span className="text-sm text-gray-600">
+            <div className="text-base font-light text-text">
               Already have an account?{' '}
-              <Link href="/login" className="text-blue-600 hover:underline">
+              <PaperLink href="/login">
                 Sign in
-              </Link>
-            </span>
+              </PaperLink>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+        </form>
+      </div>
     </div>
   )
 }
