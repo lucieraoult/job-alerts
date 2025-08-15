@@ -3,7 +3,7 @@ import {
   getActiveAtsAccounts, 
   upsertJobPosting, 
   markJobsInactive,
-  getActiveAlerts,
+  getAlertsWithActiveSubscribers,
   createJobAlertMatch
 } from '@/lib/jobs'
 import { fetchJobsForAccount } from '@/lib/ats-clients'
@@ -25,9 +25,9 @@ export async function POST() {
     const atsAccounts = await getActiveAtsAccounts()
     console.log(`Found ${atsAccounts.length} active ATS accounts`)
     
-    // Get all active alerts for matching
-    const alerts = await getActiveAlerts()
-    console.log(`Found ${alerts.length} active alerts`)
+    // Get only alerts with active subscribers for matching
+    const alerts = await getAlertsWithActiveSubscribers()
+    console.log(`Found ${alerts.length} alerts with active subscribers`)
     
     let totalJobsFetched = 0
     let totalJobsMatched = 0

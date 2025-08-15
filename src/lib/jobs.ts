@@ -84,6 +84,28 @@ export const getActiveAlerts = async () => {
   return data
 }
 
+// Get only alerts that have active subscribers (for job matching)
+export const getAlertsWithActiveSubscribers = async () => {
+  const { data, error } = await supabase
+    .from('alerts')
+    .select(`
+      *,
+      companies (id, name, normalized_name),
+      job_titles (id, title, normalized_title),
+      alert_subscriptions!inner (
+        user_id,
+        is_active,
+        deleted_at
+      )
+    `)
+    .eq('alert_subscriptions.is_active', true)
+    .is('alert_subscriptions.deleted_at', null)
+    .order('id')
+  
+  if (error) throw error
+  return data
+}
+
 // Create job-alert matches
 export const createJobAlertMatch = async (jobPostingId: string, alertId: string) => {
   const { data, error } = await supabase
@@ -103,7 +125,7 @@ export const createJobAlertMatch = async (jobPostingId: string, alertId: string)
 
 // Get matched jobs for user alerts (for notifications later)
 export const getMatchedJobsForUser = async (userId: string) => {
-  // First get the user's alert IDs
+  // First get the user's ACTIVE alert IDs
   const { data: userAlerts, error: alertsError } = await supabase
     .from('alert_subscriptions')
     .select('alert_id')
@@ -113,24 +135,25 @@ export const getMatchedJobsForUser = async (userId: string) => {
 
   if (alertsError) throw alertsError
   
-  // If user has no alerts, return empty array
+  // If user has no active alerts, return empty array
   if (!userAlerts || userAlerts.length === 0) {
     return []
   }
 
   const userAlertIds = userAlerts.map(sub => sub.alert_id)
 
-  // Get job matches only for the user's alerts
+  // Get job matches only for the user's ACTIVE alerts with ACTIVE job postings
+  // Use !inner to ensure all joins exist (no null job_postings)
   const { data, error } = await supabase
     .from('job_alert_matches')
     .select(`
       *,
-      job_postings (*,
-        companies (name, website_url),
-        ats_providers (display_name)
+      job_postings!inner (*,
+        companies!inner (name, website_url),
+        ats_providers!inner (display_name)
       ),
-      alerts (*, 
-        job_titles (title)
+      alerts!inner (*, 
+        job_titles!inner (title)
       )
     `)
     .in('alert_id', userAlertIds)
@@ -138,5 +161,5 @@ export const getMatchedJobsForUser = async (userId: string) => {
     .order('matched_at', { ascending: false })
   
   if (error) throw error
-  return data
+  return data || []
 }
