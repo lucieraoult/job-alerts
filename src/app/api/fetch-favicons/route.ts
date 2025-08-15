@@ -26,7 +26,12 @@ export async function POST() {
       })
     }
     
-    const results = []
+    const results: Array<{
+      company_id: string
+      company_name: string
+      success: boolean
+      error?: string
+    }> = []
     let processed = 0
     
     // Process companies in batches to avoid overwhelming the system
