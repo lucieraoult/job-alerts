@@ -6,6 +6,7 @@ import { PaperButton } from './paper-button'
 interface Option {
   id: string
   name: string
+  logo_url?: string
 }
 
 interface PaperMultiSelectProps {
@@ -110,8 +111,18 @@ const PaperMultiSelect = ({
               {selectedOptions.map((option) => (
                 <span
                   key={option.id}
-                  className="text-base font-light text-text inline-flex items-center gap-1"
+                  className="text-base font-light text-text inline-flex items-center gap-2"
                 >
+                  {option.logo_url && (
+                    <img 
+                      src={option.logo_url} 
+                      alt={`${option.name} logo`}
+                      className="w-4 h-4 flex-shrink-0"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                  )}
                   {option.name}
                   <button
                     onClick={() => handleRemoveOption(option.id)}
@@ -154,8 +165,18 @@ const PaperMultiSelect = ({
         {showSuggestions && (
           <div className="mt-2 space-y-1">
             {filteredOptions.slice(0, 4).map((option) => (
-              <div key={option.id} className="pl-4">
+              <div key={option.id} className="pl-4 flex items-center gap-2">
                 <span className="text-label font-light text-text">↳ </span>
+                {option.logo_url && (
+                  <img 
+                    src={option.logo_url} 
+                    alt={`${option.name} logo`}
+                    className="w-4 h-4 flex-shrink-0"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none'
+                    }}
+                  />
+                )}
                 <button
                   onClick={() => handleAddOption(option.id)}
                   className="text-text font-light underline cursor-pointer bg-transparent"

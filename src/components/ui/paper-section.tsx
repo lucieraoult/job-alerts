@@ -14,7 +14,7 @@ const PaperSection = ({ children, className = '', spacing = 'md' }: PaperSection
   }
   
   return (
-    <div className={`${spacingClasses[spacing]} ${className}`}>
+    <div className={`${spacingClasses[spacing]} ${className} flex-1`}>
       {children}
     </div>
   )

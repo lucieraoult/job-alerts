@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { fetchFavicon } from './favicon-fetcher'
 
 // Companies (verified + user's own unverified)
 export const getCompanies = async (userId?: string) => {
@@ -192,7 +193,35 @@ export const createCompany = async (name: string, websiteUrl: string, userId: st
     .single()
 
   if (error) throw error
+
+  // Fetch favicon in background (don't await - let it happen async)
+  fetchFaviconForCompany(data.id, websiteUrl).catch(err => 
+    console.error(`Failed to fetch favicon for company ${data.id}:`, err)
+  )
+
   return data
+}
+
+// Fetch and store favicon for a company
+export const fetchFaviconForCompany = async (companyId: string, websiteUrl: string) => {
+  try {
+    console.log(`Fetching favicon for company ${companyId}...`)
+    const favicon = await fetchFavicon(websiteUrl)
+    
+    if (favicon.url) {
+      const { error } = await supabase
+        .from('companies')
+        .update({ logo_url: favicon.url })
+        .eq('id', companyId)
+
+      if (error) throw error
+      console.log(`✓ Favicon stored for company ${companyId}: ${favicon.url}`)
+    } else {
+      console.log(`No favicon found for company ${companyId}`)
+    }
+  } catch (error) {
+    console.error(`Error fetching favicon for company ${companyId}:`, error)
+  }
 }
 
 // Create new job title (unverified, user-scoped)

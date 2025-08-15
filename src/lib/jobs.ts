@@ -149,7 +149,7 @@ export const getMatchedJobsForUser = async (userId: string) => {
     .select(`
       *,
       job_postings!inner (*,
-        companies!inner (name, website_url),
+        companies!inner (name, website_url, logo_url),
         ats_providers!inner (display_name)
       ),
       alerts!inner (*, 

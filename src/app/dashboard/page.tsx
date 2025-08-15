@@ -26,6 +26,7 @@ type MatchedJob = {
     companies: {
       name: string
       website_url?: string
+      logo_url?: string
     }
     ats_providers: {
       display_name: string
@@ -153,7 +154,7 @@ export default function DashboardPage() {
         onSignOut={handleSignOut}
       />
 
-      <div className="space-y-8 max-w-4xl mx-auto">
+      <div className="space-y-8 max-w-2xl mx-auto">
         {/* Metrics */}
         <div className="space-y-4 flex justify-center">
           <PaperMetric 
@@ -183,12 +184,13 @@ export default function DashboardPage() {
               
               {matchedJobs.map((matchedJob) => (
                 <PaperJobMatch
-                  key={matchedJob.id}
+                  key={`${matchedJob.job_postings.id}-${matchedJob.alerts.id}`}
                   job={{
                     title: matchedJob.job_postings.title,
                     company: matchedJob.job_postings.companies.name,
                     foundDate: formatDate(matchedJob.matched_at),
-                    applyUrl: matchedJob.job_postings.job_url
+                    applyUrl: matchedJob.job_postings.job_url,
+                    companyLogo: matchedJob.job_postings.companies.logo_url || undefined
                   }}
                 />
               ))}

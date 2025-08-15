@@ -2,7 +2,6 @@ import { ReactNode } from 'react'
 
 interface PaperTableProps {
   children: ReactNode
-  className?: string
 }
 
 interface PaperTableRowProps {
@@ -15,9 +14,9 @@ interface PaperTableCellProps {
   className?: string
 }
 
-const PaperTable = ({ children, className = '' }: PaperTableProps) => {
+const PaperTable = ({ children }: PaperTableProps) => {
   return (
-    <div className={`space-y-0 ${className}`}>
+    <div className="space-y-0 flex-1">
       {children}
     </div>
   )
@@ -55,6 +54,7 @@ interface JobMatch {
   company: string
   foundDate: string
   applyUrl: string
+  companyLogo?: string
 }
 
 interface PaperJobMatchProps {
@@ -70,6 +70,16 @@ const PaperJobMatch = ({ job }: PaperJobMatchProps) => {
             {job.title}
           </h3>
           <div className="flex items-center gap-2 text-label font-light text-text">
+            {job.companyLogo && (
+              <img 
+                src={job.companyLogo} 
+                alt={`${job.company} logo`}
+                className="w-4 h-4 flex-shrink-0"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none'
+                }}
+              />
+            )}
             <span>{job.company} | Found on {job.foundDate}</span>
           </div>
         </div>
@@ -96,6 +106,7 @@ interface AlertMatch {
   isActive: boolean
   onToggleStatus: () => void
   onDelete: () => void
+  companyLogo?: string
 }
 
 interface PaperAlertMatchProps {
@@ -111,7 +122,17 @@ const PaperAlertMatch = ({ alert }: PaperAlertMatchProps) => {
             {alert.title}
           </h3>
           <div className="flex items-center gap-2 text-label font-light text-text">
-            <span>at {alert.company} | Created {alert.createdDate}</span>
+            {alert.companyLogo && (
+              <img 
+                src={alert.companyLogo} 
+                alt={`${alert.company} logo`}
+                className="w-4 h-4 flex-shrink-0"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none'
+                }}
+              />
+            )}
+            <span>{alert.company} | Created {alert.createdDate}</span>
           </div>
         </div>
         <div className="flex-shrink-0 ml-4 flex gap-4">

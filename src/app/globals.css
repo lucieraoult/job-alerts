@@ -38,7 +38,7 @@
   }
   
   /* Mobile: Use scroll attachment for better performance and appearance */
-  @media (max-width: 768px) {
+  @media (max-width: 640px) {
     body {
       background-attachment: scroll;
       background-size: contain;

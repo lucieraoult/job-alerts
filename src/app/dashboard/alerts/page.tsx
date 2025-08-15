@@ -170,7 +170,7 @@ export default function AlertsPage() {
           onTabChange={setActiveTab}
         />
 
-        <div className="mt-8">
+        <div className="mt-8 flex">
           {activeTab === 'alerts' && (
             <PaperSection spacing="lg">
               {alertSubscriptions.length === 0 ? (
@@ -189,7 +189,8 @@ export default function AlertsPage() {
                         createdDate: new Date(subscription.created_at).toLocaleDateString(),
                         isActive: subscription.is_active,
                         onToggleStatus: () => handleToggleStatus(subscription.id, subscription.is_active),
-                        onDelete: () => handleDeleteAlert(subscription.id)
+                        onDelete: () => handleDeleteAlert(subscription.id),
+                        companyLogo: subscription.alerts.companies.logo_url || undefined
                       }}
                     />
                   ))}
@@ -204,7 +205,7 @@ export default function AlertsPage() {
               <div className="space-y-8">
                 <PaperMultiSelect
                   label="Selected companies"
-                  options={companies.map(c => ({ id: c.id, name: c.name }))}
+                  options={companies.map(c => ({ id: c.id, name: c.name, logo_url: c.logo_url }))}
                   selectedIds={selectedCompanies}
                   onSelectionChange={setSelectedCompanies}
                   onAddNew={async (name: string, website?: string) => {
