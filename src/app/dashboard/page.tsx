@@ -182,7 +182,6 @@ export default function DashboardPage() {
               </PaperTableHeader>
               
               {matchedJobs.map((matchedJob) => (
-                console.log(matchedJob),
                 <PaperJobMatch
                   key={matchedJob.id}
                   job={{

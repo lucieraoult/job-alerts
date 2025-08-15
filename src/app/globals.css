@@ -28,16 +28,34 @@
   body {
     font-family: 'Iosevka', monospace;
     color: #2B2A27;
-    background-image: url('/background.webp');
+    background-image: 
+      linear-gradient(rgba(238, 239, 241, 0.78), rgba(238, 239, 241, 0.78)),
+      url('/background.webp');
     background-size: cover;
-    background-position: center;
+    background-position: center top;
     background-attachment: fixed;
-    background-repeat: no-repeat;
+    background-repeat: repeat-y;
+  }
+  
+  /* Mobile: Use scroll attachment for better performance and appearance */
+  @media (max-width: 768px) {
+    body {
+      background-attachment: scroll;
+      background-size: contain;
+      background-position: center top;
+      background-repeat: repeat-y;
+    }
   }
   
   @supports not (background-image: url('/background.webp')) {
     body {
-      background-image: url('/background.jpg');
+      background-image: 
+        linear-gradient(rgba(238, 239, 241, 0.78), rgba(238, 239, 241, 0.78)),
+        url('/background.jpg');
+      background-size: cover;
+      background-position: center top;
+      background-attachment: fixed;
+      background-repeat: repeat-y;
     }
   }
 }
