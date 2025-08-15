@@ -52,10 +52,10 @@ export default function SignUpPage() {
           
           <div className="space-y-4">
             <p className="text-base font-light text-text">
-              Click the link in your email to confirm your account, then you can sign in.
+              Click the link in your email to confirm your account, then you can log in.
             </p>
             <PaperButton variant="primary">
-              <PaperLink href="/login">Go to Sign In</PaperLink>
+              <PaperLink href="/login">Go to Log In</PaperLink>
             </PaperButton>
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function SignUpPage() {
             <div className="text-base font-light text-text">
               Already have an account?{' '}
               <PaperLink href="/login">
-                Sign in
+                Log in
               </PaperLink>
             </div>
           </div>

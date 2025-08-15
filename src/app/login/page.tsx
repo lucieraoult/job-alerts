@@ -33,7 +33,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center p-8">
       <div className="w-full max-w-md space-y-8">
         <div className="space-y-2">
-          <h1 className="text-xl font-normal text-text">Sign In</h1>
+          <h1 className="text-xl font-normal text-text">Log In</h1>
           <p className="text-base font-light text-text">
             Enter your credentials to access your account
           </p>
@@ -68,7 +68,7 @@ export default function LoginPage() {
               variant="primary"
               disabled={loading}
             >
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? 'Logging in...' : 'Log In'}
             </PaperButton>
 
             <div className="space-y-2 text-base font-light text-text">

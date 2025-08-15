@@ -60,7 +60,7 @@ export default function ResetPasswordPage() {
               onClick={() => router.push('/login')}
               variant="primary"
             >
-              Back to Sign In
+              Back to Log In
             </PaperButton>
             
             <div className="text-base font-light text-text">
@@ -114,7 +114,7 @@ export default function ResetPasswordPage() {
             <div className="text-base font-light text-text">
               Remember your password?{' '}
               <PaperLink href="/login">
-                Back to Sign In
+                Back to Log In
               </PaperLink>
             </div>
           </div>

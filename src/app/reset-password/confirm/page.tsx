@@ -110,7 +110,7 @@ function ResetPasswordConfirmContent() {
             
             <div className="text-base font-light text-text">
               <PaperLink href="/login">
-                Back to Sign In
+                Back to Log In
               </PaperLink>
             </div>
           </div>
@@ -163,7 +163,7 @@ function ResetPasswordConfirmContent() {
 
             <div className="text-base font-light text-text">
               <PaperLink href="/login">
-                Back to Sign In
+                Back to Log In
               </PaperLink>
             </div>
           </div>
